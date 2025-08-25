@@ -1,0 +1,27 @@
+Create table Stadium (id int, visit_date DATE NULL, people int)
+Truncate table Stadium
+insert into Stadium (id, visit_date, people) values ('1', '2017-01-01', '10')
+insert into Stadium (id, visit_date, people) values ('2', '2017-01-02', '109')
+insert into Stadium (id, visit_date, people) values ('3', '2017-01-03', '150')
+insert into Stadium (id, visit_date, people) values ('4', '2017-01-04', '99')
+insert into Stadium (id, visit_date, people) values ('5', '2017-01-05', '145')
+insert into Stadium (id, visit_date, people) values ('6', '2017-01-06', '1455')
+insert into Stadium (id, visit_date, people) values ('7', '2017-01-07', '199')
+insert into Stadium (id, visit_date, people) values ('8', '2017-01-09', '188');
+
+with rnk_cte as(
+	select *, rank() over(order by visit_date) rnk
+	from Stadium
+	where people >= 100
+),
+diff_cte as(
+	select *, id-rnk as diff
+	from rnk_cte
+)
+select id, visit_date, people
+from diff_cte
+where diff = (
+select diff
+from diff_cte
+group by diff
+having count(1) >= 3)
